@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
-import { MEDIA } from "@/lib/media";
+import { getMedia } from "@/lib/media";
 import { getContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ const OCCASIONS = [
 ];
 
 export default async function CorporatePage() {
-  const content = await getContent();
+  const [content, media] = await Promise.all([getContent(), getMedia()]);
   const CLAYS_GOLF: [string, string][] = [
     ["Up to 10 guests", content["corporate.golf.10"]],
     ["Up to 20 guests", content["corporate.golf.20"]],
@@ -49,7 +49,7 @@ export default async function CorporatePage() {
         eyebrow="Corporate &amp; Group Events"
         title="Connect. Compete. Celebrate."
         subtitle="Fully customizable corporate bundles and shooting packages — 9 holes, sand greens, and targets you won't believe."
-        img={MEDIA.golf}
+        img={media.golf}
         alt="Prairie golf course at Willow Creek Wildlife"
       />
 
@@ -163,7 +163,7 @@ export default async function CorporatePage() {
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 py-24 md:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={MEDIA.corporateMeeting}
+            src={media.corporateMeeting}
             alt="Corporate team meeting inside the Willow Creek Wildlife lodge"
             className="aspect-[4/3] w-full rounded-sm object-cover"
           />
@@ -184,7 +184,7 @@ export default async function CorporatePage() {
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 py-24 md:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={MEDIA.groupOutdoors}
+            src={media.groupOutdoors}
             alt="Group event at Willow Creek Wildlife"
             className="aspect-[4/3] w-full rounded-sm object-cover object-top"
           />

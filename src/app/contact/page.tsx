@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
-import { MEDIA } from "@/lib/media";
+import { getMedia } from "@/lib/media";
 import ContactForm from "@/components/ContactForm";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Contact & Book Your Hunt",
   description: "Book a guided pheasant hunt, sporting clays round, corporate event, or lodge stay at Willow Creek Wildlife near Fort Pierre, SD. Call 605.223.3154.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const media = await getMedia();
   return (
     <>
       <section className="relative flex h-[40vh] min-h-[320px] items-end">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={MEDIA.lodgeExterior}
+          src={media.lodgeExterior}
           alt="Willow Creek Wildlife lodge"
           className="absolute inset-0 h-full w-full object-cover object-top"
         />

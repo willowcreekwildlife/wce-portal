@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
-import { MEDIA } from "@/lib/media";
+import { getMedia } from "@/lib/media";
 import { getContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +41,7 @@ const COURSES = [
 ];
 
 export default async function ShootPage() {
-  const content = await getContent();
+  const [content, media] = await Promise.all([getContent(), getMedia()]);
   const RATES: [string, string][] = [
     ["Sporting Clays", content["shoot.rate.clays"]],
     ["5-Stand", content["shoot.rate.5stand"]],
@@ -54,7 +54,7 @@ export default async function ShootPage() {
         eyebrow="Shooting Sports"
         title="Where the Midwest comes to shoot."
         subtitle="Since 1989, Willow Creek has been where South Dakota comes to shoot — sporting clays, skeet, trap, 5-stand, long range, and rimfire."
-        img={MEDIA.shootAerial}
+        img={media.shootAerial}
         alt="Aerial view of the 5-stand and sporting clays course at Willow Creek Wildlife"
         focusY={45}
       />
@@ -114,7 +114,7 @@ export default async function ShootPage() {
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 py-24 md:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={MEDIA.shootGroup}
+            src={media.shootGroup}
             alt="Group shooting sporting clays at Willow Creek Wildlife"
             className="aspect-[4/3] w-full rounded-sm object-cover"
           />
@@ -140,7 +140,7 @@ export default async function ShootPage() {
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 py-24 md:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={MEDIA.shootNextGen}
+            src={media.shootNextGen}
             alt="Families and youth shooters gathered inside the Willow Creek lodge"
             className="aspect-[4/3] w-full rounded-sm object-cover md:order-2"
           />

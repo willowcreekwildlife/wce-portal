@@ -1,9 +1,17 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { FONT_PAIRINGS, DEFAULT_FONT_PAIRING } from "@/lib/fonts";
 
 // Every self-editable field on the site lives here, grouped by page.
 // `default` is what renders if the database is empty or unreachable, so the
 // site never breaks even before anyone's edited anything.
 export const CONTENT_FIELDS = {
+  "site.fontPairing": {
+    group: "Site — Appearance",
+    label: "Font pairing",
+    default: DEFAULT_FONT_PAIRING as string,
+    options: Object.entries(FONT_PAIRINGS).map(([value, f]) => ({ value, label: f.label })),
+  },
+
   "hero.headline": { group: "Home", label: "Hero headline", default: "South Dakota traditions worth returning to." },
   "hero.subhead": {
     group: "Home",
@@ -41,7 +49,7 @@ export const CONTENT_FIELDS = {
 
 export type ContentKey = keyof typeof CONTENT_FIELDS;
 
-async function getDb() {
+export async function getDb() {
   const { env } = await getCloudflareContext({ async: true });
   return env.CONTENT_DB;
 }

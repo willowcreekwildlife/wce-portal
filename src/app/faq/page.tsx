@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { MEDIA } from "@/lib/media";
+import { getMedia } from "@/lib/media";
 import { faqSchema } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "FAQ — Pricing, Season & Visiting",
@@ -42,7 +44,8 @@ const FAQS = [
   },
 ];
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const media = await getMedia();
   return (
     <>
       <script
@@ -52,7 +55,7 @@ export default function FaqPage() {
       <section className="relative flex h-[40vh] min-h-[320px] items-end">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={MEDIA.heritage}
+          src={media.heritage}
           alt="Willow Creek Wildlife prairie"
           className="absolute inset-0 h-full w-full object-cover object-top"
         />

@@ -1,3 +1,5 @@
+import { getDb } from "@/lib/content";
+
 // Real Willow Creek Wildlife photo/video assets, pulled from the site's own
 // Wix Media Manager (native resolutions noted so images aren't upscaled).
 export const wix = (id: string, w: number, h: number) =>
@@ -54,3 +56,73 @@ export const MEDIA = {
   // native 1400x1866
   groupOutdoors: wix("69f431_a49f243a5407496092ad1ca248aa3759~mv2.jpg", 1400, 1866),
 } as const;
+
+// Photo slots the owner can replace herself through /admin, without a code
+// change. Excludes the logo, hero poster, and hero video — those still go
+// through a real deploy since they need cropping/processing to look right.
+// Values are stored in the same D1 "content" table as page copy/rates,
+// under a "media." key prefix, and merged over these defaults in getMedia().
+export const MEDIA_FIELDS = {
+  "media.resetFirepit": { group: "Photos — Home", label: "\"A place to reset\" section photo", type: "image", default: MEDIA.resetFirepit },
+  "media.heritage": { group: "Photos — Home", label: "Heritage photo (Home + FAQ)", type: "image", default: MEDIA.heritage },
+
+  "media.hunt": { group: "Photos — Hunt", label: "Hunt page hero", type: "image", default: MEDIA.hunt },
+  "media.huntDog": { group: "Photos — Hunt", label: "Hunting dog photo", type: "image", default: MEDIA.huntDog },
+  "media.huntGroup": { group: "Photos — Hunt", label: "Group at dusk photo", type: "image", default: MEDIA.huntGroup },
+
+  "media.shoot": { group: "Photos — Shoot", label: "Shooter photo (Home pillar)", type: "image", default: MEDIA.shoot },
+  "media.shootAerial": { group: "Photos — Shoot", label: "Shoot page hero (aerial)", type: "image", default: MEDIA.shootAerial },
+  "media.shootGroup": { group: "Photos — Shoot", label: "Group shooting clays photo", type: "image", default: MEDIA.shootGroup },
+  "media.shootNextGen": { group: "Photos — Shoot", label: "\"Next generation\" photo", type: "image", default: MEDIA.shootNextGen },
+
+  "media.golf": { group: "Photos — Corporate", label: "Prairie golf photo", type: "image", default: MEDIA.golf },
+  "media.corporateMeeting": { group: "Photos — Corporate", label: "Corporate meeting photo", type: "image", default: MEDIA.corporateMeeting },
+  "media.groupOutdoors": { group: "Photos — Corporate", label: "Group event photo (Corporate + Events)", type: "image", default: MEDIA.groupOutdoors },
+
+  "media.lodgeExterior": { group: "Photos — Lodging", label: "Lodge exterior (hero + Contact page)", type: "image", default: MEDIA.lodgeExterior },
+  "media.lodgeLiving": { group: "Photos — Lodging", label: "Sitting area photo", type: "image", default: MEDIA.lodgeLiving },
+  "media.lodgeBedroom": { group: "Photos — Lodging", label: "Bedroom photo", type: "image", default: MEDIA.lodgeBedroom },
+  "media.lodgeDining": { group: "Photos — Lodging", label: "Second bedroom photo", type: "image", default: MEDIA.lodgeDining },
+  "media.lodgingFirepit": { group: "Photos — Lodging", label: "Fire pit photo", type: "image", default: MEDIA.lodgingFirepit },
+} as const;
+
+export type MediaFieldKey = keyof typeof MEDIA_FIELDS;
+
+// Raw "media.*" key -> value map, for the admin editor (default-filled).
+export async function getMediaFieldValues(): Promise<Record<MediaFieldKey, string>> {
+  const defaults = Object.fromEntries(
+    Object.entries(MEDIA_FIELDS).map(([k, v]) => [k, v.default]),
+  ) as Record<MediaFieldKey, string>;
+
+  try {
+    const db = await getDb();
+    if (!db) return defaults;
+    const { results } = await db
+      .prepare("SELECT key, value FROM content WHERE key LIKE 'media.%'")
+      .all<{ key: string; value: string }>();
+    for (const row of results) {
+      if (row.key in defaults) {
+        (defaults as Record<string, string>)[row.key] = row.value;
+      }
+    }
+  } catch {
+    // DB unreachable — defaults are fine
+  }
+
+  return defaults;
+}
+
+// Full MEDIA-shaped object with any saved overrides applied — this is what
+// pages should use instead of importing MEDIA directly, so photo swaps made
+// in /admin show up without a redeploy.
+export async function getMedia(): Promise<typeof MEDIA> {
+  const fieldValues = await getMediaFieldValues();
+  const result: Record<string, string> = { ...MEDIA };
+  for (const [key, value] of Object.entries(fieldValues)) {
+    const mediaKey = key.slice("media.".length);
+    if (mediaKey in result) {
+      result[mediaKey] = value;
+    }
+  }
+  return result as typeof MEDIA;
+}

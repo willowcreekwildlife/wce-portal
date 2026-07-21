@@ -2,23 +2,29 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CONTENT_FIELDS, type ContentKey } from "@/lib/content";
+import { CONTENT_FIELDS } from "@/lib/content";
+import { MEDIA_FIELDS } from "@/lib/media";
 
-const GROUPS = Array.from(new Set(Object.values(CONTENT_FIELDS).map((f) => f.group)));
+const ALL_FIELDS: Record<
+  string,
+  { group: string; label: string; default: string; type?: string; options?: { value: string; label: string }[] }
+> = { ...CONTENT_FIELDS, ...MEDIA_FIELDS };
+
+const GROUPS = Array.from(new Set(Object.values(ALL_FIELDS).map((f) => f.group)));
 
 type Status = "idle" | "saving" | "saved" | "error";
 
 export default function AdminEditor({
   initialContent,
 }: {
-  initialContent: Record<ContentKey, string>;
+  initialContent: Record<string, string>;
 }) {
   const router = useRouter();
   const [values, setValues] = useState(initialContent);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
 
-  function update(key: ContentKey, value: string) {
+  function update(key: string, value: string) {
     setValues((v) => ({ ...v, [key]: value }));
     setStatus("idle");
   }
@@ -83,14 +89,46 @@ export default function AdminEditor({
           <section key={group} className="mb-10">
             <h2 className="mb-4 font-serif text-lg text-gold">{group}</h2>
             <div className="space-y-4 rounded-sm border border-[var(--hairline)] p-6">
-              {(Object.entries(CONTENT_FIELDS) as [ContentKey, (typeof CONTENT_FIELDS)[ContentKey]][])
+              {Object.entries(ALL_FIELDS)
                 .filter(([, f]) => f.group === group)
                 .map(([key, field]) => (
                   <label key={key} className="block">
                     <span className="mb-1.5 block text-xs font-semibold tracking-wide text-[var(--cream)]/60 uppercase">
                       {field.label}
                     </span>
-                    {field.default.length > 60 ? (
+                    {field.type === "image" ? (
+                      <div>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={values[key]}
+                          alt=""
+                          className="mb-2 h-28 w-full rounded-sm border border-[var(--hairline)] object-cover"
+                        />
+                        <input
+                          type="text"
+                          value={values[key]}
+                          onChange={(e) => update(key, e.target.value)}
+                          placeholder="Paste a link to a hosted photo"
+                          className="w-full rounded-sm border border-[var(--hairline)] bg-transparent px-3 py-2 text-xs text-[var(--cream)] outline-none focus:border-gold"
+                        />
+                        <p className="mt-1 text-[0.65rem] text-[var(--cream)]/40">
+                          Uploading a photo directly from your device isn&rsquo;t enabled yet — for now, paste a
+                          link to a photo already posted somewhere (Facebook, Google Photos share link, etc.).
+                        </p>
+                      </div>
+                    ) : "options" in field && field.options ? (
+                      <select
+                        value={values[key]}
+                        onChange={(e) => update(key, e.target.value)}
+                        className="w-full rounded-sm border border-[var(--hairline)] bg-transparent px-3 py-2 text-[var(--cream)] outline-none focus:border-gold"
+                      >
+                        {field.options.map((o) => (
+                          <option key={o.value} value={o.value} className="bg-[var(--bg)]">
+                            {o.label}
+                          </option>
+                        ))}
+                      </select>
+                    ) : field.default.length > 60 ? (
                       <textarea
                         value={values[key]}
                         onChange={(e) => update(key, e.target.value)}

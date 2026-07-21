@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
-import { MEDIA } from "@/lib/media";
+import { getMedia } from "@/lib/media";
 import { getContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -69,7 +69,7 @@ const WHY = [
 ];
 
 export default async function HuntPage() {
-  const content = await getContent();
+  const [content, media] = await Promise.all([getContent(), getMedia()]);
   const DAY_RATES = dayRates(content);
   return (
     <>
@@ -77,7 +77,7 @@ export default async function HuntPage() {
         eyebrow="Upland &amp; Big Game Hunting"
         title="Wild birds. Real ground. No shortcuts."
         subtitle="Private guided hunts near Pierre, South Dakota, built for small groups and corporate outings — not a crowded lodge hunt."
-        img={MEDIA.hunt}
+        img={media.hunt}
         alt="Guided pheasant hunt at Willow Creek Wildlife"
       />
 
@@ -104,7 +104,7 @@ export default async function HuntPage() {
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 py-24 md:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={MEDIA.huntGroup}
+            src={media.huntGroup}
             alt="Group of hunters gathered at Willow Creek Wildlife at dusk"
             className="aspect-[4/3] w-full rounded-sm object-cover"
           />
@@ -125,7 +125,7 @@ export default async function HuntPage() {
         <div className="mx-auto grid max-w-6xl gap-14 px-6 py-24 md:grid-cols-2 md:items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={MEDIA.huntDog}
+            src={media.huntDog}
             alt="Hunting dog retrieving pheasant at Willow Creek Wildlife"
             className="aspect-[4/5] w-full rounded-sm object-cover"
           />

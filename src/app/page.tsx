@@ -1,43 +1,45 @@
 import Link from "next/link";
-import { MEDIA } from "@/lib/media";
+import { getMedia } from "@/lib/media";
 import { getContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
-const PILLARS = [
-  {
-    href: "/hunt",
-    eyebrow: "Upland Hunting",
-    title: "Wild birds. Real ground.",
-    body: "Pheasant, sharptail grouse, prairie chicken, and geese, hunted across miles of creek bottoms and native prairie.",
-    img: MEDIA.hunt,
-    alt: "Guided pheasant hunt at Willow Creek Wildlife",
-  },
-  {
-    href: "/shoot",
-    eyebrow: "Shooting Sports",
-    title: "Forty years sharpening aim.",
-    body: "Sporting clays, skeet, trap, 5-stand, long range, and rimfire — a course built to feel like the real hunt.",
-    img: MEDIA.shoot,
-    alt: "Sporting clays shooter at Willow Creek Wildlife",
-  },
-  {
-    href: "/corporate",
-    eyebrow: "Corporate & Prairie Golf",
-    title: "9 holes. Sand greens. Toilets.",
-    body: "Group outings, retreats, and a novelty prairie golf course unlike anything else in South Dakota.",
-    img: MEDIA.golf,
-    alt: "Prairie golf course at Willow Creek Wildlife",
-  },
-  {
-    href: "/lodging",
-    eyebrow: "Stay the Night",
-    title: "Wake up in the middle of it.",
-    body: "A lodge that sleeps 14, sitting right between the skeet range and the clay courses. Open year-round.",
-    img: MEDIA.lodgeExterior,
-    alt: "Willow Creek Wildlife lodge exterior",
-  },
-];
+function pillars(media: Awaited<ReturnType<typeof getMedia>>) {
+  return [
+    {
+      href: "/hunt",
+      eyebrow: "Upland Hunting",
+      title: "Wild birds. Real ground.",
+      body: "Pheasant, sharptail grouse, prairie chicken, and geese, hunted across miles of creek bottoms and native prairie.",
+      img: media.hunt,
+      alt: "Guided pheasant hunt at Willow Creek Wildlife",
+    },
+    {
+      href: "/shoot",
+      eyebrow: "Shooting Sports",
+      title: "Forty years sharpening aim.",
+      body: "Sporting clays, skeet, trap, 5-stand, long range, and rimfire — a course built to feel like the real hunt.",
+      img: media.shoot,
+      alt: "Sporting clays shooter at Willow Creek Wildlife",
+    },
+    {
+      href: "/corporate",
+      eyebrow: "Corporate & Prairie Golf",
+      title: "9 holes. Sand greens. Toilets.",
+      body: "Group outings, retreats, and a novelty prairie golf course unlike anything else in South Dakota.",
+      img: media.golf,
+      alt: "Prairie golf course at Willow Creek Wildlife",
+    },
+    {
+      href: "/lodging",
+      eyebrow: "Stay the Night",
+      title: "Wake up in the middle of it.",
+      body: "A lodge that sleeps 14, sitting right between the skeet range and the clay courses. Open year-round.",
+      img: media.lodgeExterior,
+      alt: "Willow Creek Wildlife lodge exterior",
+    },
+  ];
+}
 
 const TESTIMONIALS = [
   "The unexpected beauty of this property caught us all off guard. This was a great experience from top to bottom by a team of folks that clearly know what they're doing. Guides, dogs, target shooting — this is a hunter's paradise.",
@@ -46,26 +48,34 @@ const TESTIMONIALS = [
 ];
 
 export default async function Home() {
-  const content = await getContent();
+  const [content, media] = await Promise.all([getContent(), getMedia()]);
   return (
     <>
-      <Hero headline={content["hero.headline"]} subhead={content["hero.subhead"]} />
-      <Heritage />
-      <PillarGrid />
-      <Reset />
+      <Hero headline={content["hero.headline"]} subhead={content["hero.subhead"]} media={media} />
+      <Heritage media={media} />
+      <PillarGrid media={media} />
+      <Reset media={media} />
       <Stories />
       <FinalCta />
     </>
   );
 }
 
-function Hero({ headline, subhead }: { headline: string; subhead: string }) {
+function Hero({
+  headline,
+  subhead,
+  media,
+}: {
+  headline: string;
+  subhead: string;
+  media: Awaited<ReturnType<typeof getMedia>>;
+}) {
   return (
     <section className="relative flex h-screen min-h-[640px] items-end overflow-hidden">
       <video
         className="absolute inset-0 h-full w-full object-cover object-top"
-        src={MEDIA.heroVideo}
-        poster={MEDIA.hero}
+        src={media.heroVideo}
+        poster={media.hero}
         autoPlay
         muted
         loop
@@ -99,7 +109,7 @@ function Hero({ headline, subhead }: { headline: string; subhead: string }) {
   );
 }
 
-function Heritage() {
+function Heritage({ media }: { media: Awaited<ReturnType<typeof getMedia>> }) {
   return (
     <section className="border-b border-[var(--hairline)] bg-[var(--bg)]">
       <div className="mx-auto grid max-w-6xl gap-14 px-6 py-24 md:grid-cols-2 md:items-center">
@@ -137,7 +147,7 @@ function Heritage() {
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={MEDIA.heritage}
+          src={media.heritage}
           alt="Open South Dakota prairie at Willow Creek Wildlife"
           className="aspect-[4/3] w-full rounded-sm object-cover"
         />
@@ -146,7 +156,7 @@ function Heritage() {
   );
 }
 
-function PillarGrid() {
+function PillarGrid({ media }: { media: Awaited<ReturnType<typeof getMedia>> }) {
   return (
     <section className="border-b border-[var(--hairline)] bg-[var(--bg-alt)]">
       <div className="mx-auto max-w-6xl px-6 py-24">
@@ -157,7 +167,7 @@ function PillarGrid() {
           Hunt. Shoot. Golf. Stay.
         </h2>
         <div className="mt-14 grid gap-8 sm:grid-cols-2">
-          {PILLARS.map((p) => (
+          {pillars(media).map((p) => (
             <Link
               key={p.href}
               href={p.href}
@@ -188,13 +198,13 @@ function PillarGrid() {
   );
 }
 
-function Reset() {
+function Reset({ media }: { media: Awaited<ReturnType<typeof getMedia>> }) {
   return (
     <section className="border-b border-[var(--hairline)] bg-[var(--bg)]">
       <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 py-32 md:grid-cols-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={MEDIA.resetFirepit}
+          src={media.resetFirepit}
           alt="Guests gathered around the fire pit at dusk at Willow Creek Wildlife"
           className="aspect-[4/3] w-full rounded-sm object-cover"
         />

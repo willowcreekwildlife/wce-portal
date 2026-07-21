@@ -31,7 +31,7 @@ export default function Nav() {
         <div className="flex shrink-0 items-center gap-3">
           <Link
             href={PLAN_LINK.href}
-            className="hidden rounded-full bg-gold px-4 py-1.5 text-sm font-semibold text-[var(--bg)] transition hover:brightness-110 sm:inline-block"
+            className="rounded-full bg-gold px-4 py-1.5 text-sm font-semibold text-[var(--bg)] transition hover:brightness-110"
           >
             {PLAN_LINK.label}
           </Link>
@@ -44,9 +44,6 @@ export default function Nav() {
         </div>
       </div>
       <nav className="flex flex-wrap justify-center gap-x-5 gap-y-1 border-t border-[var(--hairline)] px-6 py-2 text-xs tracking-wide text-[var(--cream)]/70 lg:hidden">
-        <Link href={PLAN_LINK.href} className="font-semibold text-gold transition hover:brightness-110">
-          {PLAN_LINK.label}
-        </Link>
         {LINKS.map((l) => (
           <Link key={l.href} href={l.href} className="transition hover:text-gold">
             {l.label}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
-import { MEDIA } from "@/lib/media";
+import { getMedia } from "@/lib/media";
 import { getContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -20,14 +20,14 @@ const AMENITIES = [
 ];
 
 export default async function LodgingPage() {
-  const content = await getContent();
+  const [content, media] = await Promise.all([getContent(), getMedia()]);
   return (
     <>
       <PageHero
         eyebrow="Stay the Night"
         title="Wake up in the middle of it."
         subtitle="Our lodge sits between the skeet and sporting clay courses, sleeps up to 14, and asks nothing of you but to settle in. Open year-round."
-        img={MEDIA.lodgeExterior}
+        img={media.lodgeExterior}
         alt="Willow Creek Wildlife lodge exterior"
       />
 
@@ -62,7 +62,7 @@ export default async function LodgingPage() {
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 py-24 md:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={MEDIA.lodgeLiving}
+            src={media.lodgeLiving}
             alt="Sitting area inside the Willow Creek Wildlife lodge"
             className="aspect-[4/3] w-full rounded-sm object-cover"
           />
@@ -86,19 +86,19 @@ export default async function LodgingPage() {
         <div className="mx-auto grid max-w-6xl gap-6 px-6 py-24 sm:grid-cols-2 lg:grid-cols-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={MEDIA.lodgeBedroom}
+            src={media.lodgeBedroom}
             alt="Bedroom inside the Willow Creek Wildlife lodge"
             className="aspect-[4/5] w-full rounded-sm object-cover"
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={MEDIA.lodgeDining}
+            src={media.lodgeDining}
             alt="Another bedroom inside the Willow Creek Wildlife lodge"
             className="aspect-[4/5] w-full rounded-sm object-cover"
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={MEDIA.lodgingFirepit}
+            src={media.lodgingFirepit}
             alt="Guests around the fire pit outside the Willow Creek Wildlife lodge"
             className="aspect-[4/5] w-full rounded-sm object-cover sm:col-span-2 lg:col-span-1"
           />

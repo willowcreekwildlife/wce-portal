@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MEDIA } from "@/lib/media";
+import { getMedia } from "@/lib/media";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "South Dakota Shooting Events & Tournaments",
@@ -16,13 +18,14 @@ const EVENTS = [
   { date: "Sep 18–20", name: "SD State Skeet & 5-Stand Tournament" },
 ];
 
-export default function EventsPage() {
+export default async function EventsPage() {
+  const media = await getMedia();
   return (
     <>
       <section className="relative flex h-[40vh] min-h-[320px] items-end">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={MEDIA.groupOutdoors}
+          src={media.groupOutdoors}
           alt="Group shooting event at Willow Creek Wildlife"
           className="absolute inset-0 h-full w-full object-cover object-top"
         />
