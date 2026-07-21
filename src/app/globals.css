@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0b0c09;
+  --bg-alt: #131309;
+  --cream: #f3ede0;
+  --muted: #a89d87;
+  --gold: #c9a24a;
+  --rust: #b3552b;
+  --hairline: rgba(243, 237, 224, 0.12);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-alt: var(--bg-alt);
+  --color-cream: var(--cream);
+  --color-muted: var(--muted);
+  --color-gold: var(--gold);
+  --color-rust: var(--rust);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--cream);
+}
